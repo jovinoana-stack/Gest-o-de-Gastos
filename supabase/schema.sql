@@ -106,3 +106,56 @@ for all using (
     where pm.project_id = id and pm.user_id = auth.uid()
   )
 );
+
+create policy "project members on project_members" on project_members
+for all using (
+  user_id = auth.uid()
+  or exists (
+    select 1 from project_members pm
+    where pm.project_id = project_members.project_id and pm.user_id = auth.uid() and pm.role in ('owner', 'editor')
+  )
+);
+
+create policy "project members on entries" on entries
+for all using (
+  exists (
+    select 1 from project_members pm
+    where pm.project_id = entries.project_id and pm.user_id = auth.uid()
+  )
+);
+
+create policy "project members on launches" on launches
+for all using (
+  exists (
+    select 1 from project_members pm
+    where pm.project_id = launches.project_id and pm.user_id = auth.uid()
+  )
+);
+
+create policy "project members on installments" on launch_installments
+for all using (
+  exists (
+    select 1
+    from launches l
+    join project_members pm on pm.project_id = l.project_id
+    where l.id = launch_installments.launch_id and pm.user_id = auth.uid()
+  )
+);
+
+create policy "project members on reimbursements" on reimbursements
+for all using (
+  exists (
+    select 1 from project_members pm
+    where pm.project_id = reimbursements.project_id and pm.user_id = auth.uid()
+  )
+);
+
+create policy "project members on reimbursement receipts" on reimbursement_receipts
+for all using (
+  exists (
+    select 1
+    from reimbursements r
+    join project_members pm on pm.project_id = r.project_id
+    where r.id = reimbursement_receipts.reimbursement_id and pm.user_id = auth.uid()
+  )
+);

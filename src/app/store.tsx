@@ -9,6 +9,9 @@ type Action =
   | { type: 'ADD_ENTRY'; payload: Entry }
   | { type: 'ADD_LAUNCH'; payload: Launch }
   | { type: 'ADD_REIMBURSEMENT_RECEIPT'; payload: { reimbursementId: string; value: number; date: string; note?: string } }
+  | { type: 'UPDATE_FINANCING_BUILDER_SPENT' }
+  | { type: 'ADD_ADMIN_ITEM'; payload: { key: keyof AppState['admin']; value: string } }
+  | { type: 'REMOVE_ADMIN_ITEM'; payload: { key: keyof AppState['admin']; value: string } };
   | { type: 'UPDATE_FINANCING_BUILDER_SPENT' };
 
 const reducer = (state: AppState, action: Action): AppState => {
@@ -49,6 +52,30 @@ const reducer = (state: AppState, action: Action): AppState => {
   if (action.type === 'UPDATE_FINANCING_BUILDER_SPENT') {
     const builderSpent = state.launches.filter((l) => l.reimburseBuilder).reduce((acc, l) => acc + l.totalValue, 0);
     return { ...state, financing: { ...state.financing, builderSpent } };
+  }
+
+  if (action.type === 'ADD_ADMIN_ITEM') {
+    const current = state.admin[action.payload.key] as string[];
+    const normalized = action.payload.value.trim();
+    if (!normalized || current.includes(normalized)) return state;
+    return {
+      ...state,
+      admin: {
+        ...state.admin,
+        [action.payload.key]: [...current, normalized]
+      }
+    };
+  }
+
+  if (action.type === 'REMOVE_ADMIN_ITEM') {
+    const current = state.admin[action.payload.key] as string[];
+    return {
+      ...state,
+      admin: {
+        ...state.admin,
+        [action.payload.key]: current.filter((item) => item !== action.payload.value)
+      }
+    };
   }
 
   return state;

@@ -2,10 +2,12 @@ import { FormEvent, useMemo, useState } from 'react';
 import { brl } from '@/components/Currency';
 import { useStore } from '@/app/store';
 import { Launch } from '@/domain/types';
+import { validateLaunchDraft } from '@/domain/validation';
 
 export function LaunchesPage() {
   const { state, dispatch } = useStore();
   const [step, setStep] = useState(1);
+  const [errors, setErrors] = useState<string[]>([]);
   const [form, setForm] = useState<Partial<Launch>>({
     type: 'despesa',
     date: new Date().toISOString().slice(0, 10),
@@ -44,6 +46,14 @@ export function LaunchesPage() {
     dispatch({ type: 'UPDATE_FINANCING_BUILDER_SPENT' });
     setStep(1);
     setForm({ type: 'despesa', date: new Date().toISOString().slice(0, 10), paymentStatus: 'pendente', moneyOrigin: 'pessoal', reimburseBuilder: false });
+  };
+
+  const nextStep = () => {
+    const next = Math.min(5, step + 1);
+    const validation = validateLaunchDraft(form, step);
+    setErrors(validation);
+    if (validation.length > 0) return;
+    setStep(next);
   };
 
   return (
@@ -97,6 +107,70 @@ export function LaunchesPage() {
               {state.admin.statuses.map((s) => <option key={s}>{s}</option>)}
             </select>
             <label>
+              Parcelado?
+              <input
+                type="checkbox"
+                checked={Boolean(form.installment)}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    installment: e.target.checked
+                      ? {
+                          hasDownPayment: false,
+                          installmentCount: 1,
+                          installmentValue: total,
+                          totalInterest: 0,
+                          originalCost: total,
+                          finalCost: total
+                        }
+                      : undefined
+                  })
+                }
+              />
+            </label>
+            {form.installment && (
+              <>
+                <input
+                  type="number"
+                  placeholder="Qtd parcelas"
+                  value={form.installment.installmentCount}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      installment: {
+                        ...form.installment!,
+                        installmentCount: Number(e.target.value),
+                        installmentValue: Number((form.installment?.finalCost ?? total) / Number(e.target.value || 1))
+                      }
+                    })
+                  }
+                />
+                <input
+                  type="number"
+                  placeholder="Juros total manual"
+                  value={form.installment.totalInterest}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      installment: {
+                        ...form.installment!,
+                        totalInterest: Number(e.target.value),
+                        finalCost: (form.installment?.originalCost ?? total) + Number(e.target.value)
+                      }
+                    })
+                  }
+                />
+                <input
+                  placeholder="Observação de juros"
+                  value={form.installment.interestNote ?? ''}
+                  onChange={(e) => setForm({ ...form, installment: { ...form.installment!, interestNote: e.target.value } })}
+                />
+                <small>
+                  Custo original: {brl(form.installment.originalCost)} | Custo final: {brl(form.installment.finalCost)}
+                </small>
+              </>
+            )}
+            <label>
               <input type="checkbox" checked={Boolean(form.reimburseBuilder)} onChange={(e) => setForm({ ...form, reimburseBuilder: e.target.checked })} />
               Reembolso do construtor
             </label>
@@ -111,6 +185,17 @@ export function LaunchesPage() {
           </>
         )}
 
+        {errors.length > 0 && (
+          <div>
+            {errors.map((error) => (
+              <p key={error} style={{ color: '#9f2d2d', margin: 0 }}>{error}</p>
+            ))}
+          </div>
+        )}
+
+        <div className="actions">
+          <button type="button" onClick={() => setStep((s) => Math.max(1, s - 1))}>Voltar</button>
+          <button type="button" onClick={nextStep}>Próxima</button>
         <div className="actions">
           <button type="button" onClick={() => setStep((s) => Math.max(1, s - 1))}>Voltar</button>
           <button type="button" onClick={() => setStep((s) => Math.min(5, s + 1))}>Próxima</button>
