@@ -11,6 +11,7 @@ Aplicação reconstruída com foco em:
 - React Router para navegação
 - Zod para validação (próxima etapa incremental)
 - Supabase (schema SQL incluso em `supabase/schema.sql`, integração de SDK entra na próxima etapa)
+- Supabase (schema SQL incluso em `supabase/schema.sql`)
 
 ## Rodar localmente
 ```bash

@@ -196,6 +196,9 @@ export function LaunchesPage() {
         <div className="actions">
           <button type="button" onClick={() => setStep((s) => Math.max(1, s - 1))}>Voltar</button>
           <button type="button" onClick={nextStep}>Próxima</button>
+        <div className="actions">
+          <button type="button" onClick={() => setStep((s) => Math.max(1, s - 1))}>Voltar</button>
+          <button type="button" onClick={() => setStep((s) => Math.min(5, s + 1))}>Próxima</button>
         </div>
       </form>
 

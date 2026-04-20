@@ -12,6 +12,7 @@ type Action =
   | { type: 'UPDATE_FINANCING_BUILDER_SPENT' }
   | { type: 'ADD_ADMIN_ITEM'; payload: { key: keyof AppState['admin']; value: string } }
   | { type: 'REMOVE_ADMIN_ITEM'; payload: { key: keyof AppState['admin']; value: string } };
+  | { type: 'UPDATE_FINANCING_BUILDER_SPENT' };
 
 const reducer = (state: AppState, action: Action): AppState => {
   if (action.type === 'ADD_ENTRY') return { ...state, entries: [action.payload, ...state.entries] };

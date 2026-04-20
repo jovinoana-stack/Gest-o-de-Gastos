@@ -9,6 +9,7 @@ import { AdminPage } from '@/pages/AdminPage';
 import { TaxRatesPage } from '@/pages/TaxRatesPage';
 import { BudgetsPage } from '@/pages/BudgetsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
+import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { useStore } from '@/app/store';
 
 function ModeSelector() {
@@ -40,6 +41,11 @@ export default function App() {
           <Route path="/construtor" element={<BuilderPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/configuracoes" element={<SettingsPage />} />
+          <Route path="/taxas-caixa" element={<PlaceholderPage title="Taxas Caixa" />} />
+          <Route path="/orcamentos" element={<PlaceholderPage title="Orçamentos" />} />
+          <Route path="/construtor" element={<BuilderPage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/configuracoes" element={<PlaceholderPage title="Configurações" />} />
         </Routes>
       </Layout>
     </BrowserRouter>

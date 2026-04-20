@@ -13,6 +13,9 @@ export function AdminPage() {
     setValue('');
   };
 
+
+export function AdminPage() {
+  const { state } = useStore();
   return (
     <section>
       <h2>Painel/Admin</h2>
@@ -41,6 +44,7 @@ export function AdminPage() {
           </div>
         ))}
       </article>
+      <p>Versão inicial com catálogo carregado em estado global; próxima iteração persiste no Supabase com CRUD completo.</p>
     </section>
   );
 }
